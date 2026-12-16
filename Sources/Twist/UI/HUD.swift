@@ -11,7 +11,7 @@ final class HUD {
     private var hideTask: Task<Void, Never>?
     private var visible = false
     private lazy var panel: NSPanel = {
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 280, height: 150),
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 220),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -19,12 +19,14 @@ final class HUD {
         panel.level = .statusBar
         panel.ignoresMouseEvents = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-        panel.contentView = NSHostingView(rootView: HUDView(state: state))
+        panel.contentView = hosting
         return panel
     }()
+    private lazy var hosting = NSHostingView(rootView: HUDView(state: state))
 
     func show(_ feedback: Feedback) {
         state.feedback = feedback
+        panel.setContentSize(hosting.fittingSize)  // вікно під вміст (зі смужкою рівня вище), тінь не обрізається
         place()
         // Власний прапорець, а не alphaValue: під час анімації альфа проміжна, і кожне оновлення
         // (20 Гц) раніше скидало її в 0 і починало появу знову — попап блимав.
@@ -54,7 +56,7 @@ final class HUD {
         guard let screen = Screens.screenUnderMouse else { return }
         let size = panel.frame.size
         let frame = screen.visibleFrame
-        panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.minY + frame.height * 0.12))
+        panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.minY + frame.height * 0.12 - 40))
     }
 }
 
@@ -103,8 +105,8 @@ private struct HUDView: View {
                 .fill(LinearGradient(colors: [Theme.top.opacity(0.97), Theme.bottom.opacity(0.97)], startPoint: .top, endPoint: .bottom))
                 .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.green.opacity(0.6), lineWidth: 1))
         )
-        .shadow(color: .black.opacity(0.45), radius: 16, y: 8)
-        .frame(width: 280, height: 150)
+        .shadow(color: .black.opacity(0.35), radius: 18, y: 10)
+        .padding(40)  // запас під тінь — інакше її обрізає край вікна
         .fontDesign(.rounded)
         .environment(\.colorScheme, .dark)
     }
