@@ -8,9 +8,8 @@ enum ActionRunner {
         case .none:
             return "нічого"
         case .toggleMute:
-            let mute = !(AudioDevice.isMuted(input: false) ?? false)
-            guard AudioDevice.setMuted(mute, input: false) else { return "⚠️ пристрій не підтримує mute" }
-            return mute ? "🔇 звук вимкнено" : "🔊 звук увімкнено"
+            guard let muted = Speakers.toggleMute() else { return "⚠️ аудіовихід не підтримує mute" }
+            return muted ? "🔇 звук вимкнено" : "🔊 звук увімкнено"
         case .toggleMic:
             return Microphone.toggle() ? "🎙️ мікрофон вимкнено" : "🎙️ мікрофон увімкнено"
         case .playPause:

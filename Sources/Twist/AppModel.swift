@@ -31,6 +31,7 @@ final class AppModel {
     @ObservationIgnored private var pressPose: Pose?
     @ObservationIgnored private var pressStart = 0.0
     @ObservationIgnored private var csv: CSVWriter?
+    @ObservationIgnored private var warnedTargets: Set<AnalogTarget> = []
     @ObservationIgnored private var lastApplied: [AnalogTarget: (t: Double, v: Double)] = [:]
 
     init() {
@@ -44,11 +45,10 @@ final class AppModel {
         link.onRSSI = { [weak self] in self?.rssi = $0 }
         link.start()
         logger.notice("""
-            система: гучність \(String(describing: AudioDevice.volume(input: false)), privacy: .public), \
-            mute виходу \(String(describing: AudioDevice.isMuted(input: false)), privacy: .public), \
+            система: вихід \(AudioDevice.outputName() ?? "?", privacy: .public), \
+            гучність \(String(describing: Speakers.volume()), privacy: .public), \
+            яскравість під мишкою \(String(describing: Brightness.get(display: Screens.underMouse)), privacy: .public), \
             mute мікрофона \(String(describing: AudioDevice.isMuted(input: true)), privacy: .public), \
-            гучність мікрофона \(String(describing: AudioDevice.volume(input: true)), privacy: .public), \
-            яскравість \(String(describing: Brightness.get()), privacy: .public), \
             accessibility \(MediaKeys.isTrusted, privacy: .public)
             """)
     }
@@ -169,6 +169,7 @@ final class AppModel {
         // не чіпає аналог, і тремтіння пальця при натисканні не гасить клік і не смикає значення.
         let held = frame.button && now - pressStart >= classifier.clickMax
         let active = config.activation == .always || held
+        if !frame.button { warnedTargets.remove(config.target) }  // попередження — раз за утримання
         guard let value = mapper.update(frame: frame, dt: dt, active: active, config: config,
                                         current: { TargetIO.current(config.target) }) else { return }
         if held && config.activation == .whileButtonHeld { classifier.consume() }  // утримання з рухом — це не подія кнопки
@@ -176,6 +177,10 @@ final class AppModel {
         // останнє дрібне значення може не застосуватись (різниця < 0.5%)
         if let last = lastApplied[config.target], now - last.t < 0.05 || abs(last.v - value) < 0.005 { return }
         lastApplied[config.target] = (now, value)
-        TargetIO.set(config.target, value)
+        if !TargetIO.set(config.target, value), warnedTargets.insert(config.target).inserted {
+            log(config.target == .brightness
+                ? "⚠️ яскравість цього екрана недоступна (увімкни DDC/CI в меню монітора)"
+                : "⚠️ гучність цього аудіовиходу недоступна")
+        }
     }
 }

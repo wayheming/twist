@@ -16,6 +16,9 @@ struct MenuContent: View {
             NSApp.activate()
         }
         .keyboardShortcut(",")
+        if !MediaKeys.isTrusted {
+            Button("Дозволити медіаклавіші (Accessibility)…") { MediaKeys.requestAccess() }
+        }
         if model.isConnected {
             Button("Від'єднати") { model.disconnect() }
         }

@@ -21,6 +21,18 @@ enum AudioDevice {
         write(kAudioDevicePropertyMute, input: input, UInt32(muted ? 1 : 0))
     }
 
+    /// Назва поточного аудіовиходу (напр. «DELL S3225QC»).
+    static func outputName() -> String? {
+        guard let device = defaultDevice(input: false) else { return nil }
+        var address = AudioObjectPropertyAddress(mSelector: kAudioObjectPropertyName,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var name: Unmanaged<CFString>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &name) == noErr else { return nil }
+        return name?.takeRetainedValue() as String?
+    }
+
     private static func defaultDevice(input: Bool) -> AudioDeviceID? {
         var id = AudioDeviceID(0)
         var size = UInt32(MemoryLayout<AudioDeviceID>.size)

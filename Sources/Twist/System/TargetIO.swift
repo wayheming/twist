@@ -1,20 +1,21 @@
 import TwistCore
 
-/// Читання/запис аналогових цілей (0…1).
+/// Читання/запис аналогових цілей (0…1). Яскравість — екрана під мишкою.
 enum TargetIO {
     static func current(_ target: AnalogTarget) -> Double {
         switch target {
-        case .volume: AudioDevice.volume(input: false) ?? 0.5
-        case .brightness: Brightness.get() ?? 0.5
+        case .volume: Speakers.volume() ?? 0.5
+        case .brightness: Brightness.get(display: Screens.underMouse) ?? 0.5
         case .none: 0
         }
     }
 
-    static func set(_ target: AnalogTarget, _ value: Double) {
+    /// false — ціль недоступна (напр. монітор без DDC/CI).
+    static func set(_ target: AnalogTarget, _ value: Double) -> Bool {
         switch target {
-        case .volume: AudioDevice.setVolume(value, input: false)
-        case .brightness: Brightness.set(value)
-        case .none: break
+        case .volume: Speakers.setVolume(value)
+        case .brightness: Brightness.set(value, display: Screens.underMouse)
+        case .none: true
         }
     }
 }
