@@ -2,7 +2,9 @@
 /// Gyro — «ручка»: швидкість обертання інтегрується. Accel — «повзунок»: зміна кута від моменту зачеплення.
 /// При зачепленні стартує з поточного системного значення (`current()`), щоб не було стрибка.
 public struct AnalogMapper {
+    /// Джерело слоту за замовчуванням; `config.source`, якщо задано, має пріоритет.
     public let source: AnalogSource
+    private var activeSource: AnalogSource?
     private var engaged = false
     private var value = 0.0
     private var baseAngle = 0.0
@@ -17,6 +19,11 @@ public struct AnalogMapper {
         guard active, config.target != .none, config.fullRange > 0 else {
             engaged = false
             return nil
+        }
+        let source = config.source ?? self.source
+        if source != activeSource {   // джерело змінили в налаштуваннях — почати з чистого зачеплення
+            activeSource = source
+            engaged = false
         }
         if !engaged {
             filter = OneEuroFilter(smoothing: config.smoothing)  // свіжий фільтр на кожне зачеплення

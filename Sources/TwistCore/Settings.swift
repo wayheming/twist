@@ -24,6 +24,8 @@ public struct AnalogConfig: Codable, Equatable, Sendable {
     public var activation: Activation
     /// 0…1: згладжування фільтром 1€ (0 — вимкнено).
     public var smoothing: Double
+    /// Обертання чи нахил; nil — за замовчуванням слоту (старі налаштування: картка gyro / картка accel).
+    public var source: AnalogSource?
 
     public static let defaultSmoothing = 0.5
 
@@ -49,6 +51,12 @@ public struct AnalogConfig: Codable, Equatable, Sendable {
         invert = try c.decode(Bool.self, forKey: .invert)
         activation = try c.decode(Activation.self, forKey: .activation)
         smoothing = try c.decodeIfPresent(Double.self, forKey: .smoothing) ?? Self.defaultSmoothing
+        source = try c.decodeIfPresent(AnalogSource.self, forKey: .source)
+    }
+
+    /// Типові діапазон і мертва зона для джерела (при перемиканні джерела в UI).
+    public static func defaults(for source: AnalogSource) -> (fullRange: Double, deadzone: Double) {
+        source == .gyro ? (defaultGyro.fullRange, defaultGyro.deadzone) : (defaultAccel.fullRange, defaultAccel.deadzone)
     }
 
     public static let defaultGyro = AnalogConfig(target: .volume, axis: .z, fullRange: 270, deadzone: 15)

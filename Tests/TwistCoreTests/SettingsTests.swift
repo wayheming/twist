@@ -56,3 +56,12 @@ private func tempURL() -> URL {
     try store.save(s)
     #expect(store.load() == s)
 }
+
+@Test func analogSourceRoundTrips() throws {
+    let store = SettingsStore(url: tempURL())
+    var s = Settings()
+    s.accel.source = .gyro
+    try store.save(s)
+    #expect(store.load().accel.source == .gyro)
+    #expect(store.load().gyro.source == nil)
+}

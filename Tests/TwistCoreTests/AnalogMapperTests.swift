@@ -52,3 +52,20 @@ private let accelCfg = AnalogConfig(target: .brightness, axis: .x, fullRange: 60
     let v = try #require(r)
     #expect(abs(v - 0.1) < 1e-9)
 }
+
+@Test func configSourceOverridesSlotDefault() throws {
+    // слот «accel», але в налаштуваннях обрано обертання — працює як gyro (інтеграція швидкості)
+    var cfg = gyroCfg
+    cfg.source = .gyro
+    var m = AnalogMapper(source: .accel)
+    let r = m.update(frame: gyro(z: 90), dt: 1, active: true, config: cfg, current: { 0.5 })
+    let v = try #require(r)
+    #expect(abs(v - (0.5 + 90.0 / 270)) < 1e-9)
+}
+
+@Test func missingSourceFallsBackToSlot() {
+    var m = AnalogMapper(source: .accel)
+    #expect(accelCfg.source == nil)
+    // перший кадр нахилу лише фіксує базу (поведінка accel), а не інтегрує
+    #expect(m.update(frame: tiltX(10), dt: 1, active: true, config: accelCfg, current: { 0.5 }) == nil)
+}
