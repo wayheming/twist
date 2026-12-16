@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     targets: [
         .target(name: "TwistCore"),
+        .executableTarget(name: "Twist", dependencies: ["TwistCore"]),
         .testTarget(name: "TwistCoreTests", dependencies: ["TwistCore"]),
     ],
     swiftLanguageModes: [.v5]
