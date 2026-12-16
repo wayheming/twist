@@ -25,6 +25,10 @@ final class AppModel {
     @ObservationIgnored private let link = TrikiLink()
     @ObservationIgnored private var parser = FrameParser()
     @ObservationIgnored private var classifier = ButtonClassifier()
+    @ObservationIgnored private var gyroMapper = AnalogMapper(source: .gyro)
+    @ObservationIgnored private var accelMapper = AnalogMapper(source: .accel)
+    @ObservationIgnored private var pressPose: Pose?
+    @ObservationIgnored private var lastApplied: [AnalogTarget: (t: Double, v: Double)] = [:]
 
     init() {
         let store = SettingsStore(url: SettingsStore.defaultURL)
@@ -36,6 +40,14 @@ final class AppModel {
         link.onFirmware = { [weak self] in self?.firmware = $0 }
         link.onRSSI = { [weak self] in self?.rssi = $0 }
         link.start()
+        logger.notice("""
+            система: гучність \(String(describing: AudioDevice.volume(input: false)), privacy: .public), \
+            mute виходу \(String(describing: AudioDevice.isMuted(input: false)), privacy: .public), \
+            mute мікрофона \(String(describing: AudioDevice.isMuted(input: true)), privacy: .public), \
+            гучність мікрофона \(String(describing: AudioDevice.volume(input: true)), privacy: .public), \
+            яскравість \(String(describing: Brightness.get()), privacy: .public), \
+            accessibility \(MediaKeys.isTrusted, privacy: .public)
+            """)
     }
 
     static var now: Double { ProcessInfo.processInfo.systemUptime }
@@ -90,10 +102,14 @@ final class AppModel {
 
     @ObservationIgnored private var lastRateLog = 0.0
 
+    /// Поточна поза капсули (для UI і біндів кнопки).
+    var pose: Pose? { Pose.detect(last.accel) }
+
     private func process(_ frame: ImuFrame, now: Double) {
-        if frame.button && !last.button {
+        let pressedNow = frame.button && !last.button
+        if pressedNow {
             presses += 1
-            log("кнопка ↓")
+            pressPose = Pose.detect(frame.accel)  // поза в момент натискання
         }
         if now - lastRateLog > 5 {
             lastRateLog = now
@@ -101,6 +117,30 @@ final class AppModel {
         }
         last = frame
         buffer.append(Sample(t: now, frame: frame))
-        _ = classifier.update(pressed: frame.button, now: now)
+
+        let events = classifier.update(pressed: frame.button, now: now)
+        guard settings.enabled else { return }
+
+        let dt = 1 / TrikiProtocol.odr  // ponytail: номінальна частота; реальна 51–52 Гц
+        drive(&gyroMapper, settings.gyro, frame, dt, now)
+        drive(&accelMapper, settings.accel, frame, dt, now)
+
+        for event in events {
+            let action = settings.button.resolve(event, pose: pressPose)
+            guard action != .none else { continue }
+            log("\(event.title)\(pressPose.map { " · \($0.title)" } ?? "") → \(ActionRunner.run(action))")
+        }
+    }
+
+    private func drive(_ mapper: inout AnalogMapper, _ config: AnalogConfig, _ frame: ImuFrame, _ dt: Double, _ now: Double) {
+        let active = config.activation == .always || frame.button
+        guard let value = mapper.update(frame: frame, dt: dt, active: active, config: config,
+                                        current: { TargetIO.current(config.target) }) else { return }
+        if classifier.isDown { classifier.consume() }  // рух під час утримання — це не клік
+        // ponytail: обмеження ~20 Гц і кроку 0.5% — системні виклики не на кожен кадр;
+        // останнє дрібне значення може не застосуватись (різниця < 0.5%)
+        if let last = lastApplied[config.target], now - last.t < 0.05 || abs(last.v - value) < 0.005 { return }
+        lastApplied[config.target] = (now, value)
+        TargetIO.set(config.target, value)
     }
 }
