@@ -182,7 +182,10 @@ final class AppModel {
         lastApplied[config.target] = (now, value)
         if TargetIO.set(config.target, value) {
             HUD.shared.show(config.target == .brightness
-                ? Feedback(symbol: "sun.max.fill", text: "Яскравість · \(Screens.screenUnderMouse?.localizedName ?? "")", level: value)
+                ? Feedback(symbol: "sun.max.fill",
+                           text: "Яскравість · \(Screens.screenUnderMouse?.localizedName ?? "")"
+                               + (Brightness.isSoftware(Screens.underMouse) ? " (програмно)" : ""),
+                           level: Brightness.isSoftware(Screens.underMouse) ? max(value, SoftwareDimming.floor) : value)
                 : Feedback(symbol: value == 0 ? "speaker.slash.fill" : value < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill",
                            text: "Гучність", level: value))
         } else if warnedTargets.insert(config.target).inserted {

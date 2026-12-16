@@ -28,14 +28,19 @@ enum DDC {
     private static var cache: [String: Value] = [:]
     private static var pending: [String: (display: CGDirectDisplayID, vcp: VCP, value: Int)] = [:]
     private static var draining = false
+    private static var failedAt: [String: Date] = [:]   // монітор не відповів — не смикати його хвилину
 
     /// Поточне значення. Без `fresh` — з кешу (значення, які ми самі писали), інакше запит до монітора (~50–150 мс).
     static func read(_ vcp: VCP, display: CGDirectDisplayID, fresh: Bool = false) -> Value? {
         let key = "\(display).\(vcp.rawValue)"
         if !fresh, let cached = lock.withLock({ cache[key] }) { return cached }
-        guard let av = service(for: display) else { return nil }
-        guard let value = queue.sync(execute: { readVCP(av, vcp.rawValue) }) else { return nil }
-        lock.withLock { cache[key] = value }
+        if let failed = lock.withLock({ failedAt[key] }), Date.now.timeIntervalSince(failed) < 60 { return nil }
+        guard let av = service(for: display),
+              let value = queue.sync(execute: { readVCP(av, vcp.rawValue) }) else {
+            lock.withLock { failedAt[key] = .now }
+            return nil
+        }
+        lock.withLock { cache[key] = value; failedAt[key] = nil }
         return value
     }
 
