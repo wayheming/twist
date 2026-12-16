@@ -22,15 +22,33 @@ public struct AnalogConfig: Codable, Equatable, Sendable {
     public var deadzone: Double
     public var invert: Bool
     public var activation: Activation
+    /// 0…1: згладжування фільтром 1€ (0 — вимкнено).
+    public var smoothing: Double
+
+    public static let defaultSmoothing = 0.5
 
     public init(target: AnalogTarget, axis: Axis, fullRange: Double, deadzone: Double,
-                invert: Bool = false, activation: Activation = .whileButtonHeld) {
+                invert: Bool = false, activation: Activation = .whileButtonHeld,
+                smoothing: Double = AnalogConfig.defaultSmoothing) {
         self.target = target
         self.axis = axis
         self.fullRange = fullRange
         self.deadzone = deadzone
         self.invert = invert
         self.activation = activation
+        self.smoothing = smoothing
+    }
+
+    // Нові поля — через decodeIfPresent, щоб старі settings.json не скидались до дефолтів.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        target = try c.decode(AnalogTarget.self, forKey: .target)
+        axis = try c.decode(Axis.self, forKey: .axis)
+        fullRange = try c.decode(Double.self, forKey: .fullRange)
+        deadzone = try c.decode(Double.self, forKey: .deadzone)
+        invert = try c.decode(Bool.self, forKey: .invert)
+        activation = try c.decode(Activation.self, forKey: .activation)
+        smoothing = try c.decodeIfPresent(Double.self, forKey: .smoothing) ?? Self.defaultSmoothing
     }
 
     public static let defaultGyro = AnalogConfig(target: .volume, axis: .z, fullRange: 270, deadzone: 15)

@@ -7,8 +7,8 @@ private func tiltX(_ deg: Double) -> ImuFrame {
     let r = deg * .pi / 180
     return ImuFrame(gyro: .zero, accel: SIMD3(sin(r), 0, cos(r)), button: true)
 }
-private let gyroCfg = AnalogConfig(target: .volume, axis: .z, fullRange: 270, deadzone: 15)
-private let accelCfg = AnalogConfig(target: .brightness, axis: .x, fullRange: 60, deadzone: 0)
+private let gyroCfg = AnalogConfig(target: .volume, axis: .z, fullRange: 270, deadzone: 15, smoothing: 0)  // математика мапінгу без фільтра
+private let accelCfg = AnalogConfig(target: .brightness, axis: .x, fullRange: 60, deadzone: 0, smoothing: 0)
 
 @Test func inactiveOrNoTargetGivesNil() {
     var m = AnalogMapper(source: .gyro)

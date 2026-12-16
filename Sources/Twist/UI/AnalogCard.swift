@@ -40,6 +40,10 @@ struct AnalogCard: View {
             SettingRow(label: "Мертва зона") {
                 SliderValue(value: $config.deadzone, range: isGyro ? 0...60 : 0...15, step: 1, unit: isGyro ? " °/с" : "°")
             }
+            SettingRow(label: "Згладжування") {
+                SliderValue(value: Binding(get: { config.smoothing * 100 }, set: { config.smoothing = $0 / 100 }),
+                            range: 0...100, step: 5, unit: "%")
+            }
             SettingRow(label: "Інверсія") {
                 Toggle("", isOn: $config.invert).toggleStyle(.switch).tint(Theme.green).labelsHidden()
             }

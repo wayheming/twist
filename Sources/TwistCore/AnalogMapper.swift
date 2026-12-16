@@ -7,6 +7,7 @@ public struct AnalogMapper {
     private var value = 0.0
     private var baseAngle = 0.0
     private var baseValue = 0.0
+    private var filter = OneEuroFilter(smoothing: AnalogConfig.defaultSmoothing)
 
     public init(source: AnalogSource) { self.source = source }
 
@@ -17,6 +18,9 @@ public struct AnalogMapper {
             engaged = false
             return nil
         }
+        if !engaged {
+            filter = OneEuroFilter(smoothing: config.smoothing)  // свіжий фільтр на кожне зачеплення
+        }
         let sign = config.invert ? -1.0 : 1.0
         switch source {
         case .gyro:
@@ -24,12 +28,12 @@ public struct AnalogMapper {
                 engaged = true
                 value = current()
             }
-            let rate = frame.gyro[config.axis.rawValue] * sign
+            let rate = filter.filter(frame.gyro[config.axis.rawValue], dt: dt) * sign
             guard abs(rate) >= config.deadzone else { return nil }
             value = clamp(value + rate * dt / config.fullRange)
             return value
         case .accel:
-            let angle = frame.tilt(config.axis)
+            let angle = filter.filter(frame.tilt(config.axis), dt: dt)
             if !engaged {
                 engaged = true
                 baseAngle = angle
