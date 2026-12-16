@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import os
@@ -29,6 +30,7 @@ final class AppModel {
     @ObservationIgnored private var accelMapper = AnalogMapper(source: .accel)
     @ObservationIgnored private var pressPose: Pose?
     @ObservationIgnored private var pressStart = 0.0
+    @ObservationIgnored private var csv: CSVWriter?
     @ObservationIgnored private var lastApplied: [AnalogTarget: (t: Double, v: Double)] = [:]
 
     init() {
@@ -71,6 +73,29 @@ final class AppModel {
     }
 
     func disconnect() { link.disconnect() }
+
+    /// Запис потоку в CSV (Application Support/Twist/recordings); після зупинки показує файл у Finder.
+    func toggleRecording() {
+        if let csv {
+            csv.close()
+            self.csv = nil
+            isRecording = false
+            log("запис збережено: \(csv.url.lastPathComponent)")
+            NSWorkspace.shared.activateFileViewerSelecting([csv.url])
+            return
+        }
+        let name = "twist-\(Date.now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)))"
+            .replacingOccurrences(of: ":", with: "-")
+        let url = SettingsStore.defaultURL.deletingLastPathComponent()
+            .appendingPathComponent("recordings/\(name).csv")
+        do {
+            csv = try CSVWriter(url: url)
+            isRecording = true
+            log("запис → \(url.lastPathComponent)")
+        } catch {
+            log("⚠️ запис не почався: \(error.localizedDescription)")
+        }
+    }
 
     @ObservationIgnored private let logger = Logger(subsystem: "pl.local.twist", category: "events")
 
@@ -121,7 +146,9 @@ final class AppModel {
             logger.info("потік: \(self.rate) Гц, |a| = \(frame.accelMagnitude, format: .fixed(precision: 2)) g")
         }
         last = frame
-        buffer.append(Sample(t: now, frame: frame))
+        let sample = Sample(t: now, frame: frame)
+        buffer.append(sample)
+        csv?.append(sample)
 
         let events = classifier.update(pressed: frame.button, now: now)
         guard settings.enabled else { return }

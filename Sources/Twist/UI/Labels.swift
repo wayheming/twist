@@ -36,6 +36,18 @@ extension Pose {
         }
     }
 
+    /// Коротко — для перемикача.
+    var short: String {
+        switch self {
+        case .faceUp: "Вгору"
+        case .faceDown: "Вниз"
+        case .left: "Ліво"
+        case .right: "Право"
+        case .forward: "Вперед"
+        case .back: "Назад"
+        }
+    }
+
     var emoji: String {
         switch self {
         case .faceUp: "⬆️"

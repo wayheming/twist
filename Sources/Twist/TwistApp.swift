@@ -12,9 +12,11 @@ struct TwistApp: App {
         }
 
         Window("Twist", id: "main") {
-            Text(model.statusLine)  // тимчасово; вікно налаштувань — Task 8
-                .padding(40)
+            MainView(model: model)
+                .frame(width: 1080, height: 760)
         }
+        .windowStyle(.hiddenTitleBar)
+        .defaultLaunchBehavior(.presented)
         .windowResizability(.contentSize)
     }
 }
