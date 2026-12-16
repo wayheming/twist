@@ -31,6 +31,7 @@ final class AppModel {
     @ObservationIgnored private var pressPose: Pose?
     @ObservationIgnored private var pressStart = 0.0
     @ObservationIgnored private var csv: CSVWriter?
+    @ObservationIgnored private var brightnessDisplay: [AnalogSource: CGDirectDisplayID] = [:]
     @ObservationIgnored private var warnedTargets: Set<AnalogTarget> = []
     @ObservationIgnored private var lastApplied: [AnalogTarget: (t: Double, v: Double)] = [:]
 
@@ -175,6 +176,13 @@ final class AppModel {
         // не чіпає аналог, і тремтіння пальця при натисканні не гасить клік і не смикає значення.
         let held = frame.button && now - pressStart >= classifier.clickMax
         let active = ActivationRule.isActive(config, other: other, buttonDown: frame.button, heldPastClick: held)
+        if config.target == .brightness {   // інший екран під мишкою — стартувати з його яскравості, а не з попереднього
+            let display = Screens.underMouse
+            if brightnessDisplay[mapper.source] != display {
+                brightnessDisplay[mapper.source] = display
+                mapper.reset()
+            }
+        }
         if !frame.button { warnedTargets.remove(config.target) }  // попередження — раз за утримання
         guard let value = mapper.update(frame: frame, dt: dt, active: active, config: config,
                                         current: { TargetIO.current(config.target) }) else { return }

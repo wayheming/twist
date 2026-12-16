@@ -69,3 +69,12 @@ private let accelCfg = AnalogConfig(target: .brightness, axis: .x, fullRange: 60
     // перший кадр нахилу лише фіксує базу (поведінка accel), а не інтегрує
     #expect(m.update(frame: tiltX(10), dt: 1, active: true, config: accelCfg, current: { 0.5 }) == nil)
 }
+
+@Test func resetMakesNextUpdateRereadCurrent() throws {
+    var m = AnalogMapper(source: .gyro)
+    _ = m.update(frame: gyro(z: 90), dt: 1, active: true, config: gyroCfg, current: { 0.6 })   // екран A: 60%
+    m.reset()                                                                                  // мишка перейшла на екран B
+    let r = m.update(frame: gyro(z: 27), dt: 1, active: true, config: gyroCfg, current: { 0.3 })
+    let v = try #require(r)
+    #expect(abs(v - 0.4) < 1e-9)   // від 30% екрана B, а не від 60%+ екрана A
+}

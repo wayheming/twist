@@ -13,6 +13,9 @@ public struct AnalogMapper {
 
     public init(source: AnalogSource) { self.source = source }
 
+    /// Наступний кадр зачепиться заново й перечитає `current()` (напр. мишка перейшла на інший екран).
+    public mutating func reset() { engaged = false }
+
     /// Нове значення, якщо воно змінилося в цьому кадрі; інакше nil.
     public mutating func update(frame: ImuFrame, dt: Double, active: Bool,
                                 config: AnalogConfig, current: () -> Double) -> Double? {
