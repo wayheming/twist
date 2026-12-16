@@ -28,6 +28,7 @@ final class AppModel {
     @ObservationIgnored private var gyroMapper = AnalogMapper(source: .gyro)
     @ObservationIgnored private var accelMapper = AnalogMapper(source: .accel)
     @ObservationIgnored private var pressPose: Pose?
+    @ObservationIgnored private var pressStart = 0.0
     @ObservationIgnored private var lastApplied: [AnalogTarget: (t: Double, v: Double)] = [:]
 
     init() {
@@ -110,6 +111,10 @@ final class AppModel {
         if pressedNow {
             presses += 1
             pressPose = Pose.detect(frame.accel)  // поза в момент натискання
+            pressStart = now
+        }
+        if !frame.button && last.button {
+            logger.debug("відпущено: \(Int((now - self.pressStart) * 1000)) мс, поза \(String(describing: self.pressPose), privacy: .public)")
         }
         if now - lastRateLog > 5 {
             lastRateLog = now
@@ -133,10 +138,13 @@ final class AppModel {
     }
 
     private func drive(_ mapper: inout AnalogMapper, _ config: AnalogConfig, _ frame: ImuFrame, _ dt: Double, _ now: Double) {
-        let active = config.activation == .always || frame.button
+        // «З кнопкою»: аналог вмикається лише після clickMax утримання — швидкий клік (вимірно 100–230 мс)
+        // не чіпає аналог, і тремтіння пальця при натисканні не гасить клік і не смикає значення.
+        let held = frame.button && now - pressStart >= classifier.clickMax
+        let active = config.activation == .always || held
         guard let value = mapper.update(frame: frame, dt: dt, active: active, config: config,
                                         current: { TargetIO.current(config.target) }) else { return }
-        if classifier.isDown { classifier.consume() }  // рух під час утримання — це не клік
+        if held && config.activation == .whileButtonHeld { classifier.consume() }  // утримання з рухом — це не подія кнопки
         // ponytail: обмеження ~20 Гц і кроку 0.5% — системні виклики не на кожен кадр;
         // останнє дрібне значення може не застосуватись (різниця < 0.5%)
         if let last = lastApplied[config.target], now - last.t < 0.05 || abs(last.v - value) < 0.005 { return }
