@@ -18,16 +18,23 @@ enum Speakers {
     }
 
     /// Перемикає mute; повертає новий стан (true = вимкнено) або nil, якщо не підтримується.
+    /// Для монітора — через гучність (0 ↔ збережена): команду DDC mute (0x8D) Dell S3225QC ігнорує
+    /// (перевірено: запис 1/2 не змінює ні звук, ні значення), а гучність приймає надійно.
     static func toggleMute() -> Bool? {
         if let muted = AudioDevice.isMuted(input: false), AudioDevice.setMuted(!muted, input: false) {
             return !muted
         }
-        guard let display = monitor, let v = DDC.read(.mute, display: display, fresh: true) else { return nil }
-        // MCCS 0x8D: 1 = mute, 2 = unmute
-        let mute = v.cur != 1
-        DDC.write(.mute, value: mute ? 1 : 2, display: display)
-        return mute
+        guard let display = monitor, let v = DDC.read(.volume, display: display), v.max > 0 else { return nil }
+        if v.cur > 0 {
+            savedMonitorVolume = v.cur
+            DDC.write(.volume, value: 0, display: display)
+            return true
+        }
+        DDC.write(.volume, value: savedMonitorVolume ?? v.max / 2, display: display)
+        return false
     }
+
+    private static var savedMonitorVolume: Int?
 
     /// Монітор, на який іде звук (назва аудіовиходу = назва екрана). Лише якщо CoreAudio гучністю не керує.
     static var monitor: CGDirectDisplayID? {

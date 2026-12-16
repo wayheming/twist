@@ -12,12 +12,12 @@ private func IOAVServiceReadI2C(_ service: CFTypeRef, _ chip: UInt32, _ offset: 
 private func IOAVServiceWriteI2C(_ service: CFTypeRef, _ chip: UInt32, _ address: UInt32,
                                  _ buffer: UnsafeMutableRawPointer, _ length: UInt32) -> IOReturn
 
-/// DDC/CI: яскравість, гучність і mute зовнішніх моніторів.
+/// DDC/CI: яскравість і гучність зовнішніх моніторів.
 /// Екран → DDC-сервіс: ProductID/серійник екрана → фреймбуфер `dispextN` → `dispextN:dcpav-service`.
 /// Записи — у фоновій черзі, «останнє значення перемагає» (монітор приймає ~20 команд/с).
 enum DDC {
     enum VCP: UInt8 {
-        case brightness = 0x10, volume = 0x62, mute = 0x8D
+        case brightness = 0x10, volume = 0x62
     }
 
     typealias Value = (cur: Int, max: Int)
