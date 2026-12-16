@@ -43,7 +43,8 @@
   /* ---- settings ---- */
   .hero{width:360px;background:radial-gradient(circle at 50% 38%,#1F804D 0%,var(--g-top) 45%,var(--g-bot) 100%);
         display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative}
-  .hero img{width:300px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));transition:transform .08s linear}
+  .hero .brand{width:150px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));margin-bottom:14px}
+  .hero #capsule{width:300px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));transition:transform .08s linear}
   .pedestal{width:220px;height:34px;border-radius:50%;background:radial-gradient(ellipse,#0c2a20,#05140f);margin-top:-6px;box-shadow:0 0 30px rgba(31,128,77,.35)}
   .spark{position:absolute;color:#bff5d4;font-size:16px;opacity:.8}
   .status{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -127,13 +128,14 @@
   <div class="titlebar">
     <div class="tl" style="background:#ff5f57"></div><div class="tl" style="background:#febc2e"></div><div class="tl" style="background:#28c840"></div>
     <div class="tabs"><div class="tab active" data-t="settings">Налаштування</div><div class="tab" data-t="live">Живі дані</div></div>
-    <img src="../branding/twist-wordmark-dark.svg" style="height:34px;margin-right:4px" alt="twist">
+    <div style="width:52px"></div>
   </div>
 
   <!-- SETTINGS -->
   <div class="screen active" id="settings">
     <div class="hero">
       <span class="spark" style="top:60px;left:40px">✦</span><span class="spark" style="top:120px;right:36px">✦</span><span class="spark" style="bottom:170px;left:60px;font-size:11px">✦</span>
+      <img class="brand" src="../branding/twist-wordmark-dark.svg" alt="twist">
       <img id="capsule" src="../Resources/triki.png" alt="Triki">
       <div class="pedestal"></div>
       <div class="status">
