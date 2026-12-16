@@ -35,7 +35,7 @@ struct LiveView: View {
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
                 GridRow {
                     Number(label: "|gyro|, °/с", value: String(format: "%.0f", frame.gyroMagnitude))
-                    Number(label: "|accel| · спокій ≈ 1 g", value: String(format: "%.2f", frame.accelMagnitude))
+                    Number(label: "|accel|, g (спокій 1)", value: String(format: "%.2f", frame.accelMagnitude))
                 }
                 GridRow {
                     Number(label: "пік gyro, 2 с", value: String(format: "%.0f", peaks.gyro))
@@ -146,6 +146,7 @@ private struct AxisChart: View {
             }
             .chartForegroundStyleScale(domain: Self.names, range: colors)
             .chartYScale(domain: -range...range)
+            .padding(.top, 6)
             .chartXScale(domain: 0...210)
             .chartXAxis(.hidden)
             .chartLegend(.hidden)
