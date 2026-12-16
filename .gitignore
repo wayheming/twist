@@ -1,0 +1,12 @@
+# матеріали Żabka (авторські права) — лише локально
+assets-src/
+Resources/triki.png
+**/shot-*.png
+.playwright-mcp/
+
+# збірка
+.build/
+build/
+*.app
+.DS_Store
+.swiftpm/

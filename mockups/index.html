@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Twist — макет</title>
+<style>
+  :root{
+    --green:#09873A; --green2:#1F804D; --g-top:#0E392F; --g-bot:#071F17;
+    --panel:#161817; --card:#1E2120; --line:#2A2E2C; --text:#fff; --muted:#9BA59F;
+    --yellow:#F5C542; --orange:#FF8A3D;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#0b0d0c;color:var(--text);
+       font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;
+       display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px}
+  h1.page{font-size:14px;color:var(--muted);font-weight:600;margin:0;letter-spacing:.04em}
+
+  /* ---- menu bar ---- */
+  .menubar{width:1040px;height:28px;border-radius:8px;background:rgba(40,40,40,.85);
+           display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:13px;color:#ddd;position:relative}
+  .mb-icon{width:26px;height:20px;border-radius:5px;display:grid;place-items:center;background:rgba(255,255,255,.18);cursor:pointer}
+  .mb-icon svg{width:14px;height:14px}
+  .dropdown{position:absolute;top:34px;right:110px;width:270px;background:rgba(30,32,31,.96);
+            border:1px solid var(--line);border-radius:12px;padding:10px;z-index:10;box-shadow:0 20px 40px rgba(0,0,0,.5);display:none}
+  .dropdown.open{display:block}
+  .dd-head{display:flex;gap:10px;align-items:center;padding:6px 6px 10px;border-bottom:1px solid var(--line)}
+  .dd-head img{width:44px}
+  .dd-row{padding:8px 8px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;cursor:pointer}
+  .dd-row:hover{background:var(--green)}
+
+  /* ---- window ---- */
+  .window{width:1040px;height:640px;border-radius:14px;overflow:hidden;background:var(--panel);
+          border:1px solid #2b2f2d;box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column}
+  .titlebar{height:52px;display:flex;align-items:center;padding:0 16px;gap:8px;
+            background:linear-gradient(180deg,var(--g-top),#0b2e25);border-bottom:1px solid #0f3a2e}
+  .tl{width:12px;height:12px;border-radius:50%}
+  .tabs{margin:0 auto;display:flex;background:rgba(0,0,0,.35);border-radius:999px;padding:4px}
+  .tab{padding:7px 18px;border-radius:999px;font-size:13px;font-weight:700;color:#cfe;cursor:pointer;user-select:none}
+  .tab.active{background:var(--green);color:#fff;box-shadow:0 0 14px rgba(9,135,58,.55)}
+  .screen{flex:1;display:none;min-height:0}
+  .screen.active{display:flex}
+
+  /* ---- settings ---- */
+  .hero{width:360px;background:radial-gradient(circle at 50% 38%,#1F804D 0%,var(--g-top) 45%,var(--g-bot) 100%);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative}
+  .hero img{width:300px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));transition:transform .08s linear}
+  .pedestal{width:220px;height:34px;border-radius:50%;background:radial-gradient(ellipse,#0c2a20,#05140f);margin-top:-6px;box-shadow:0 0 30px rgba(31,128,77,.35)}
+  .spark{position:absolute;color:#bff5d4;font-size:16px;opacity:.8}
+  .status{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .chip{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 14px;font-size:12px;display:flex;gap:8px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3BE37A;box-shadow:0 0 8px #3BE37A}
+  .chips{display:flex;gap:8px}
+  .cards{flex:1;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;gap:14px;overflow:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .card.wide{grid-column:1 / span 2}
+  .card h3{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .card h3 .e{font-size:18px}
+  .field label{white-space:nowrap}
+  .rv{display:flex;align-items:center;gap:10px}
+  .rv output{font-size:12px;color:#5fe08f;font-weight:700;min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+  .rv input[type=range]{width:92px}
+  .card .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .badge{font-size:11px;background:rgba(9,135,58,.18);color:#5fe08f;border-radius:999px;padding:2px 8px;font-weight:700}
+  .field{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:13px;gap:10px}
+  .field label{color:#cfd6d2}
+  select{background:#262a28;color:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;min-width:150px}
+  .seg{display:flex;background:#262a28;border-radius:999px;padding:3px}
+  .seg span{white-space:nowrap;padding:4px 11px;border-radius:999px;font-size:12px;cursor:pointer;color:#cfd6d2}
+  .seg span.on{background:var(--green);color:#fff}
+  input[type=range]{accent-color:var(--green);width:140px}
+  .switch{width:38px;height:22px;border-radius:999px;background:#3a3f3c;position:relative;cursor:pointer}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+  .switch.on{background:var(--green)} .switch.on::after{left:19px}
+  .meter{height:8px;border-radius:999px;background:#262a28;position:relative;overflow:hidden;margin-top:12px}
+  .meter i{position:absolute;top:0;bottom:0;left:50%;background:linear-gradient(90deg,var(--green2),#3BE37A);border-radius:999px}
+  .meter-l{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}
+  .btn-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .brow select{width:100%;text-overflow:ellipsis}
+  .brow{background:#232725;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .brow .ev{font-size:12px;color:var(--muted)} .brow .ic{font-size:20px}
+  .cap-btn{width:60px;height:60px;border-radius:50%;border:3px solid #2f3431;display:grid;place-items:center;font-size:11px;color:var(--muted);transition:.1s}
+  .cap-btn.down{background:var(--green);border-color:#3BE37A;color:#fff;box-shadow:0 0 22px rgba(59,227,122,.6)}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* ---- live ---- */
+  .live{flex:1;display:grid;grid-template-columns:1fr 300px;gap:14px;padding:18px;min-height:0}
+  .charts{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .chart{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;min-height:0}
+  .chart-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .legend{display:flex;gap:12px;font-weight:600;font-size:12px}
+  .legend b{font-variant-numeric:tabular-nums;min-width:44px;display:inline-block;text-align:left;margin-left:4px}
+  .chart-h > span{display:flex;gap:6px;align-items:center}
+  canvas{flex:1;width:100%;min-height:0}
+  .side{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .num{background:#232725;border-radius:14px;padding:10px 12px}
+  .num .k{font-size:11px;color:var(--muted);white-space:nowrap} .num .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #2a2e2c}
+  .stat span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+  .log{flex:1;overflow:hidden;font-size:12px;font-family:ui-monospace,Menlo,monospace;color:#cfd6d2}
+  .log div{padding:3px 0;border-bottom:1px solid #222}
+  .log em{color:#5fe08f;font-style:normal}
+  .rec{background:var(--green);border:none;color:#fff;font:inherit;font-weight:800;border-radius:999px;padding:10px;cursor:pointer;width:100%}
+  .rec.on{background:#c0392b;box-shadow:0 0 16px rgba(192,57,43,.6)}
+</style>
+</head>
+<body>
+<h1 class="page">TWIST · МАКЕТ ІНТЕРФЕЙСУ · дані імітовані · клікни іконку в menu bar</h1>
+
+<div class="menubar">
+  <span>🔍</span><span>Wi-Fi</span>
+  <div class="mb-icon" id="mbIcon" title="Triki">
+    <img src="../branding/twist-menubar.svg" style="height:16px;filter:invert(1)">
+  </div>
+  <span>Ср 16 груд. 21:04</span>
+  <div class="dropdown" id="dropdown">
+    <div class="dd-head"><img src="../branding/twist-icon.svg" style="width:40px"><div><b>Twist</b> · Triki 212044103<div class="hint">Підключено · 🔋 87% · 52 Гц</div></div></div>
+    <div class="dd-row">Керування увімкнене <span>✓</span></div>
+    <div class="dd-row">Відкрити налаштування… <span>⌘,</span></div>
+    <div class="dd-row">Живі дані</div>
+    <div class="dd-row">Від'єднати</div>
+    <div class="dd-row">Вийти <span>⌘Q</span></div>
+  </div>
+</div>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="tl" style="background:#ff5f57"></div><div class="tl" style="background:#febc2e"></div><div class="tl" style="background:#28c840"></div>
+    <div class="tabs"><div class="tab active" data-t="settings">Налаштування</div><div class="tab" data-t="live">Живі дані</div></div>
+    <img src="../branding/twist-wordmark-dark.svg" style="height:34px;margin-right:4px" alt="twist">
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen active" id="settings">
+    <div class="hero">
+      <span class="spark" style="top:60px;left:40px">✦</span><span class="spark" style="top:120px;right:36px">✦</span><span class="spark" style="bottom:170px;left:60px;font-size:11px">✦</span>
+      <img id="capsule" src="../Resources/triki.png" alt="Triki">
+      <div class="pedestal"></div>
+      <div class="status">
+        <div class="chip"><span class="dot"></span><b>Triki 212044103</b></div>
+        <div class="chips"><div class="chip">🔋 87%</div><div class="chip">52 Гц</div><div class="chip">RSSI −64</div></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3><span class="e">🌀</span>Gyro <span class="badge">обертання</span></h3>
+        <div class="sub">Крутиш капсулу як ручку — значення плавно змінюється</div>
+        <div class="field"><label>Керує</label><select><option>🔊 Гучність</option><option>☀️ Яскравість</option><option>— Нічого</option></select></div>
+        <div class="field"><label>Вісь</label><div class="seg"><span>X</span><span>Y</span><span class="on">Z</span></div></div>
+        <div class="field"><label>Повний діапазон</label><div class="rv"><input type="range" min="45" max="720" value="270" oninput="this.nextElementSibling.value=this.value+'°'"><output>270°</output></div></div>
+        <div class="field"><label>Мертва зона</label><div class="rv"><input type="range" min="0" max="60" value="15" oninput="this.nextElementSibling.value=this.value+' °/с'"><output>15 °/с</output></div></div>
+        <div class="field"><label>Інверсія</label><div class="switch"></div></div>
+        <div class="field"><label>Активно</label><div class="seg"><span class="on">З кнопкою</span><span>Завжди</span></div></div>
+        <div class="meter"><i id="gyroMeter"></i></div><div class="meter-l"><span>−500 °/с</span><span id="gyroVal">0 °/с</span><span>+500 °/с</span></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="e">📐</span>Accel <span class="badge">нахил</span></h3>
+        <div class="sub">Нахил капсули — як положення повзунка</div>
+        <div class="field"><label>Керує</label><select><option>☀️ Яскравість</option><option>🔊 Гучність</option><option>— Нічого</option></select></div>
+        <div class="field"><label>Вісь</label><div class="seg"><span class="on">X</span><span>Y</span><span>Z</span></div></div>
+        <div class="field"><label>Повний діапазон</label><div class="rv"><input type="range" min="10" max="90" value="60" oninput="this.nextElementSibling.value=this.value+'°'"><output>60°</output></div></div>
+        <div class="field"><label>Мертва зона</label><div class="rv"><input type="range" min="0" max="15" value="3" oninput="this.nextElementSibling.value=this.value+'°'"><output>3°</output></div></div>
+        <div class="field"><label>Інверсія</label><div class="switch on"></div></div>
+        <div class="field"><label>Активно</label><div class="seg"><span class="on">З кнопкою</span><span>Завжди</span></div></div>
+        <div class="meter"><i id="accMeter"></i></div><div class="meter-l"><span>−90°</span><span id="accVal">0°</span><span>+90°</span></div>
+      </div>
+
+      <div class="card wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><h3><span class="e">🔘</span>Кнопка</h3><div class="sub">Швидкий клік без руху — дія. Утримання з рухом — керування gyro/accel.</div></div>
+          <div class="cap-btn" id="capBtn">відпущ.</div>
+        </div>
+        <div class="btn-rows">
+          <div class="brow"><span class="ic">👆</span><span class="ev">Клік</span><select><option>🔇 Вимкнути звук</option><option>🎙️ Вимк. мікрофон</option><option>⏯️ Play / Pause</option><option>⏭️ Наступний трек</option><option>💻 Shell-команда…</option><option>🔗 Відкрити апку/URL…</option></select></div>
+          <div class="brow"><span class="ic">✌️</span><span class="ev">Подвійний клік</span><select><option>🎙️ Вимк. мікрофон</option><option>🔇 Вимкнути звук</option><option>⏯️ Play / Pause</option></select></div>
+          <div class="brow"><span class="ic">✊</span><span class="ev">Утримання (без руху)</span><select><option>⏯️ Play / Pause</option><option>🔇 Вимкнути звук</option><option>💻 Shell-команда…</option></select></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE -->
+  <div class="screen" id="live">
+    <div class="live">
+      <div class="charts">
+        <div class="chart">
+          <div class="chart-h"><span>🌀 Gyro, °/с</span><div class="legend">
+            <span style="color:#3BE37A">X <b id="gx">0</b></span><span style="color:#fff">Y <b id="gy">0</b></span><span style="color:var(--yellow)">Z <b id="gz">0</b></span></div></div>
+          <canvas id="cg"></canvas>
+        </div>
+        <div class="chart">
+          <div class="chart-h"><span>📐 Accel, g</span><div class="legend">
+            <span style="color:#3BE37A">X <b id="ax">0</b></span><span style="color:#fff">Y <b id="ay">0</b></span><span style="color:var(--orange)">Z <b id="az">0</b></span></div></div>
+          <canvas id="ca"></canvas>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card" style="padding:12px">
+          <div class="big">
+            <div class="num"><div class="k">|gyro|</div><div class="v" id="gm">0</div></div>
+            <div class="num"><div class="k">|accel| · спокій ≈ 1 g</div><div class="v" id="am">1.00</div></div>
+            <div class="num"><div class="k">пік gyro, 2 с</div><div class="v" id="gp">0</div></div>
+            <div class="num"><div class="k">пік accel, 2 с</div><div class="v" id="ap">0</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;margin-top:12px">
+            <div class="cap-btn" id="capBtn2">відпущ.</div>
+            <div><b>Кнопка</b><div class="hint">натискань: <span id="presses">0</span></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="stat"><span>Частота</span><span id="hz">52 Гц</span></div>
+          <div class="stat"><span>RSSI</span><span>−64 dBm</span></div>
+          <div class="stat"><span>Батарея</span><span>87%</span></div>
+          <div class="stat"><span>Firmware</span><span>3.2.1-A</span></div>
+          <div class="stat" style="border:none"><span>Підключено</span><span id="up">00:00</span></div>
+        </div>
+        <div class="card log" style="padding:12px" id="log"></div>
+        <button class="rec" id="rec">● Запис у CSV</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// вкладки + меню
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===t.dataset.t));
+  resize();
+});
+mbIcon.onclick=()=>dropdown.classList.toggle('open');
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('span').forEach(o=>o.onclick=()=>{s.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===o))}));
+document.querySelectorAll('.switch').forEach(s=>s.onclick=()=>s.classList.toggle('on'));
+rec.onclick=()=>{rec.classList.toggle('on');rec.textContent=rec.classList.contains('on')?'■ Зупинити запис (00:03)':'● Запис у CSV'};
+
+// імітація потоку 52 Гц
+const N=416, G=[[],[],[]], A=[[],[],[]];
+let t=0, btn=false, presses=0, peaks=[0,0], peakT=0, start=Date.now();
+const logEl=document.getElementById('log');
+function log(s){const d=document.createElement('div');d.innerHTML=`<em>${new Date().toLocaleTimeString('uk')}</em> ${s}`;logEl.prepend(d);while(logEl.children.length>9)logEl.lastChild.remove();}
+log('підключено до Triki 212044103');
+function step(){
+  t+=1/52;
+  const burst=Math.max(0,Math.sin(t*0.7))**6;
+  const g=[Math.sin(t*2.1)*60+burst*380*Math.sin(t*9), Math.cos(t*1.3)*40, Math.sin(t*0.9)*120+burst*220];
+  const tilt=Math.sin(t*0.5)*0.6;
+  const a=[Math.sin(tilt)+burst*0.6*Math.sin(t*13), -0.3+Math.cos(t*0.7)*0.1, Math.cos(tilt)+burst*0.4];
+  for(let i=0;i<3;i++){G[i].push(g[i]);A[i].push(a[i]);if(G[i].length>N){G[i].shift();A[i].shift();}}
+  const nb=(t%6)>4.6&&(t%6)<5.1;
+  if(nb&&!btn){presses++;log('кнопка ↓ — <b>клік → 🔇 звук вимкнено</b>');}
+  btn=nb;
+  const gm=Math.hypot(...g), am=Math.hypot(...a);
+  peaks=[Math.max(peaks[0],gm),Math.max(peaks[1],am)];
+  if(t-peakT>2){peakT=t;peaks=[gm,am];}
+  if(burst>0.95&&Math.random()<0.05)log('<b>shake</b> (|a| '+am.toFixed(2)+' g)');
+  return {g,a,gm,am,tilt};
+}
+function draw(cv,S,range,colors){
+  const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
+  c.strokeStyle='#2a2e2c';c.lineWidth=1;
+  for(let k=-2;k<=2;k++){const y=h/2-k*h/4.4;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  c.strokeStyle='#3d4440';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();
+  S.forEach((s,i)=>{c.strokeStyle=colors[i];c.lineWidth=2*devicePixelRatio;c.beginPath();
+    s.forEach((v,j)=>{const x=j/(N-1)*w,y=h/2-v/range*h/2.2;j?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();});
+}
+function resize(){[cg,ca].forEach(c=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio});}
+addEventListener('resize',resize);resize();
+setInterval(()=>{
+  let d; for(let i=0;i<3;i++) d=step();
+  const f=(v,n=0)=>v.toFixed(n);
+  gx.textContent=f(d.g[0]);gy.textContent=f(d.g[1]);gz.textContent=f(d.g[2]);
+  ax.textContent=f(d.a[0],2);ay.textContent=f(d.a[1],2);az.textContent=f(d.a[2],2);
+  gm.textContent=f(d.gm);am.textContent=f(d.am,2);gp.textContent=f(peaks[0]);ap.textContent=f(peaks[1],2);
+  presses_el=document.getElementById('presses');presses_el.textContent=presses;
+  [capBtn,capBtn2].forEach(b=>{b.classList.toggle('down',btn);b.textContent=btn?'НАТИСН.':'відпущ.'});
+  const s=Math.floor((Date.now()-start)/1000);up.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  hz.textContent=(51+Math.round(Math.random()*2))+' Гц';
+  // шкали на картках
+  const gz_=Math.max(-1,Math.min(1,d.g[2]/500));gyroMeter.style.left=(gz_<0?50+gz_*50:50)+'%';gyroMeter.style.width=Math.abs(gz_*50)+'%';gyroVal.textContent=f(d.g[2])+' °/с';
+  const ang=Math.asin(Math.max(-1,Math.min(1,d.a[0]/d.am)))*180/Math.PI,an=ang/90;
+  accMeter.style.left=(an<0?50+an*50:50)+'%';accMeter.style.width=Math.abs(an*50)+'%';accVal.textContent=f(ang)+'°';
+  capsule.style.transform=`rotate(${ang*0.6}deg)`;
+  if(document.getElementById('live').classList.contains('active')){
+    draw(cg,G,500,['#3BE37A','#ffffff','#F5C542']);draw(ca,A,2,['#3BE37A','#ffffff','#FF8A3D']);
+  }
+},1000/17);
+</script>
+</body>
+</html>

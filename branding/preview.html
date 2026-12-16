@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Twist — лого</title>
+<style>
+  body{margin:0;background:#0b0d0c;color:#9BA59F;font-family:ui-rounded,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px}
+  .tile{border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:260px}
+  .dark{background:radial-gradient(circle at 50% 35%,#1F804D,#0E392F 55%,#071F17)}
+  .panel{background:#161817}
+  .light{background:#F3F6F4;color:#555}
+  .mb{background:rgba(40,40,40,.9);border-radius:8px;padding:6px 14px;display:flex;gap:16px;align-items:center;color:#ddd;font-size:13px}
+  .mbl{background:rgba(236,236,236,.95);color:#222}
+  .mb img{height:18px} .mb.dark-mb img{filter:invert(1)}
+  small{font-size:12px}
+</style></head><body>
+  <div class="tile dark"><img src="twist-icon.svg" width="260"><small>іконка апки (Dock / Finder)</small></div>
+  <div class="tile panel"><img src="twist-icon.svg" width="128"><img src="twist-icon.svg" width="64"><img src="twist-icon.svg" width="32"><small>малі розміри</small></div>
+  <div class="tile dark"><img src="twist-wordmark-dark.svg" width="400"><small>словесний знак на зеленому</small></div>
+  <div class="tile light"><img src="twist-wordmark-light.svg" width="400"><small>словесний знак на світлому</small></div>
+  <div class="tile panel" style="grid-column:1/span 2">
+    <div class="mb dark-mb">🔍 <span>Wi-Fi</span><img src="twist-menubar.svg"><span>Ср 16 груд. 21:04</span></div>
+    <div class="mb mbl">🔍 <span>Wi-Fi</span><img src="twist-menubar.svg"><span>Ср 16 груд. 21:04</span></div>
+    <small>template-іконка в menu bar (темна і світла тема — macOS сама перефарбовує)</small>
+  </div>
+</body></html>
