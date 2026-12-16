@@ -3,10 +3,13 @@ import AppKit
 /// Екрани: під мишкою і за назвою.
 enum Screens {
     /// Екран, на якому зараз курсор.
-    static var underMouse: CGDirectDisplayID {
+    static var screenUnderMouse: NSScreen? {
         let point = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
-        return screen.map(id) ?? CGMainDisplayID()
+        return NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
+    }
+
+    static var underMouse: CGDirectDisplayID {
+        screenUnderMouse.map(id) ?? CGMainDisplayID()
     }
 
     /// Екран, чия назва збігається (напр. аудіовихід «DELL S3225QC» = монітор із динаміками).

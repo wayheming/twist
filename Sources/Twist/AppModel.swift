@@ -154,21 +154,24 @@ final class AppModel {
         guard settings.enabled else { return }
 
         let dt = 1 / TrikiProtocol.odr  // ponytail: номінальна частота; реальна 51–52 Гц
-        drive(&gyroMapper, settings.gyro, frame, dt, now)
-        drive(&accelMapper, settings.accel, frame, dt, now)
+        drive(&gyroMapper, settings.gyro, other: settings.accel, frame, dt, now)
+        drive(&accelMapper, settings.accel, other: settings.gyro, frame, dt, now)
 
         for event in events {
             let action = settings.button.resolve(event, pose: pressPose)
             guard action != .none else { continue }
-            log("\(event.title)\(pressPose.map { " · \($0.title)" } ?? "") → \(ActionRunner.run(action))")
+            let feedback = ActionRunner.run(action)
+            HUD.shared.show(feedback)
+            log("\(event.title)\(pressPose.map { " · \($0.title)" } ?? "") → \(feedback.text)")
         }
     }
 
-    private func drive(_ mapper: inout AnalogMapper, _ config: AnalogConfig, _ frame: ImuFrame, _ dt: Double, _ now: Double) {
+    private func drive(_ mapper: inout AnalogMapper, _ config: AnalogConfig, other: AnalogConfig,
+                       _ frame: ImuFrame, _ dt: Double, _ now: Double) {
         // «З кнопкою»: аналог вмикається лише після clickMax утримання — швидкий клік (вимірно 100–230 мс)
         // не чіпає аналог, і тремтіння пальця при натисканні не гасить клік і не смикає значення.
         let held = frame.button && now - pressStart >= classifier.clickMax
-        let active = config.activation == .always || held
+        let active = ActivationRule.isActive(config, other: other, buttonDown: frame.button, heldPastClick: held)
         if !frame.button { warnedTargets.remove(config.target) }  // попередження — раз за утримання
         guard let value = mapper.update(frame: frame, dt: dt, active: active, config: config,
                                         current: { TargetIO.current(config.target) }) else { return }
@@ -177,10 +180,17 @@ final class AppModel {
         // останнє дрібне значення може не застосуватись (різниця < 0.5%)
         if let last = lastApplied[config.target], now - last.t < 0.05 || abs(last.v - value) < 0.005 { return }
         lastApplied[config.target] = (now, value)
-        if !TargetIO.set(config.target, value), warnedTargets.insert(config.target).inserted {
-            log(config.target == .brightness
-                ? "⚠️ яскравість цього екрана недоступна (увімкни DDC/CI в меню монітора)"
-                : "⚠️ гучність цього аудіовиходу недоступна")
+        if TargetIO.set(config.target, value) {
+            HUD.shared.show(config.target == .brightness
+                ? Feedback(symbol: "sun.max.fill", text: "Яскравість · \(Screens.screenUnderMouse?.localizedName ?? "")", level: value)
+                : Feedback(symbol: value == 0 ? "speaker.slash.fill" : value < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill",
+                           text: "Гучність", level: value))
+        } else if warnedTargets.insert(config.target).inserted {
+            let warning = Feedback.warn(config.target == .brightness
+                ? "Яскравість цього екрана недоступна — увімкни DDC/CI в меню монітора"
+                : "Гучність цього аудіовиходу недоступна")
+            HUD.shared.show(warning)
+            log("⚠️ \(warning.text)")
         }
     }
 }
