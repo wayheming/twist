@@ -9,6 +9,7 @@ final class HUD {
 
     private let state = HUDState()
     private var hideTask: Task<Void, Never>?
+    private var visible = false
     private lazy var panel: NSPanel = {
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 280, height: 150),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -25,17 +26,26 @@ final class HUD {
     func show(_ feedback: Feedback) {
         state.feedback = feedback
         place()
-        if !panel.isVisible || panel.alphaValue < 1 {
-            panel.alphaValue = 0
+        // Власний прапорець, а не alphaValue: під час анімації альфа проміжна, і кожне оновлення
+        // (20 Гц) раніше скидало її в 0 і починало появу знову — попап блимав.
+        if !visible {
+            visible = true
+            if !panel.isVisible { panel.alphaValue = 0 }  // якщо ще зникає — продовжуємо з поточної альфи
             panel.orderFrontRegardless()
             NSAnimationContext.runAnimationGroup { $0.duration = 0.12; panel.animator().alphaValue = 1 }
         }
         hideTask?.cancel()
         hideTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.3))
-            guard !Task.isCancelled, let panel = self?.panel else { return }
-            NSAnimationContext.runAnimationGroup({ $0.duration = 0.3; panel.animator().alphaValue = 0 },
-                                                 completionHandler: { panel.orderOut(nil) })
+            guard !Task.isCancelled, let self else { return }
+            visible = false
+            NSAnimationContext.runAnimationGroup({ $0.duration = 0.3; self.panel.animator().alphaValue = 0 },
+                                                 completionHandler: { [weak self] in
+                                                     MainActor.assumeIsolated {
+                                                         guard let self, !self.visible else { return }
+                                                         self.panel.orderOut(nil)
+                                                     }
+                                                 })
         }
     }
 

@@ -44,6 +44,9 @@ final class AppModel {
         link.onFirmware = { [weak self] in self?.firmware = $0 }
         link.onRSSI = { [weak self] in self?.rssi = $0 }
         link.start()
+        // Значення моніторів — у кеш DDC заздалегідь (у фоні), щоб перші прокрутки не підвисали.
+        for display in Screens.external { DDC.prefetch(.brightness, display: display) }
+        if let speakers = Speakers.monitor { DDC.prefetch(.volume, display: speakers) }
         logger.notice("""
             система: вихід \(AudioDevice.outputName() ?? "?", privacy: .public), \
             гучність \(String(describing: Speakers.volume()), privacy: .public), \

@@ -44,6 +44,19 @@ enum DDC {
         return value
     }
 
+    /// Прочитати значення у фоні заздалегідь, щоб перше зачеплення не чекало DDC (~0.1–0.5 с).
+    static func prefetch(_ vcp: VCP, display: CGDirectDisplayID) {
+        let key = "\(display).\(vcp.rawValue)"
+        queue.async {
+            guard let av = service(for: display) else { return }
+            if let value = readVCP(av, vcp.rawValue) {
+                lock.withLock { cache[key] = value; failedAt[key] = nil }
+            } else {
+                lock.withLock { failedAt[key] = .now }
+            }
+        }
+    }
+
     static func write(_ vcp: VCP, value: Int, display: CGDirectDisplayID) {
         let key = "\(display).\(vcp.rawValue)"
         lock.withLock {

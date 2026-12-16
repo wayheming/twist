@@ -17,6 +17,11 @@ enum Screens {
         NSScreen.screens.first { $0.localizedName == name }.map(id)
     }
 
+    /// Усі зовнішні екрани.
+    static var external: [CGDirectDisplayID] {
+        NSScreen.screens.map(id).filter { CGDisplayIsBuiltin($0) == 0 }
+    }
+
     private static func id(_ screen: NSScreen) -> CGDirectDisplayID {
         (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? CGMainDisplayID()
     }

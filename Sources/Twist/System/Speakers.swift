@@ -30,7 +30,7 @@ enum Speakers {
     }
 
     /// Монітор, на який іде звук (назва аудіовиходу = назва екрана). Лише якщо CoreAudio гучністю не керує.
-    private static var monitor: CGDirectDisplayID? {
+    static var monitor: CGDirectDisplayID? {
         guard AudioDevice.volume(input: false) == nil, let name = AudioDevice.outputName() else { return nil }
         return Screens.display(named: name)
     }
