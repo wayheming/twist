@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Число з `digits` знаками без «−0» (округлення + 0.0: у IEEE −0.0 + 0.0 = +0.0).
+func formatNumber(_ value: Double, digits: Int) -> String {
+    let p = pow(10, Double(digits))
+    return String(format: "%.\(digits)f", (value * p).rounded() / p + 0.0)
+}
+
 /// Сегментований перемикач-«таблетка» у стилі Żappki.
 struct PillPicker<T: Hashable>: View {
     let options: [(value: T, label: String)]
@@ -56,12 +62,6 @@ struct LiveMeter: View {
     let unit: String
     var digits = 0
 
-    /// Округлення + 0.0 прибирає «−0» (у IEEE −0.0 + 0.0 = +0.0).
-    private var rounded: Double {
-        let p = pow(10, Double(digits))
-        return (value * p).rounded() / p + 0.0
-    }
-
     var body: some View {
         VStack(spacing: 4) {
             GeometryReader { geo in
@@ -79,7 +79,7 @@ struct LiveMeter: View {
             HStack {
                 Text("−\(Int(range))\(unit)")
                 Spacer()
-                Text(String(format: "%.\(digits)f", rounded) + unit).foregroundStyle(Theme.text2)
+                Text(formatNumber(value, digits: digits) + unit).foregroundStyle(Theme.text2)
                 Spacer()
                 Text("+\(Int(range))\(unit)")
             }

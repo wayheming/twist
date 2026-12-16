@@ -8,6 +8,9 @@ Menu-bar апка для macOS: капсула **Żabka Triki** (BLE-контр�
   mute, вимкнення мікрофона, play/pause, треки, shell-команда, відкрити апку/URL.
 - **Живі дані**: графіки gyro/accel, поза, батарея, RSSI, запис потоку в CSV.
 
+![Налаштування](docs/screenshots/settings.png)
+![Живі дані](docs/screenshots/live.png)
+
 Протокол капсули — з reverse-engineering проєктів
 [TrikiScope](https://github.com/Maku-hub/TrikiScope) і [TrikiEmu](https://github.com/Maku-hub/TrikiEmu).
 

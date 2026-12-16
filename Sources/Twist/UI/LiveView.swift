@@ -34,12 +34,12 @@ struct LiveView: View {
         return VStack(spacing: 12) {
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
                 GridRow {
-                    Number(label: "|gyro|, °/с", value: String(format: "%.0f", frame.gyroMagnitude))
-                    Number(label: "|accel|, g (спокій 1)", value: String(format: "%.2f", frame.accelMagnitude))
+                    Number(label: "|gyro|, °/с", value: formatNumber(frame.gyroMagnitude, digits: 0))
+                    Number(label: "|accel|, g (спокій 1)", value: formatNumber(frame.accelMagnitude, digits: 2))
                 }
                 GridRow {
-                    Number(label: "пік gyro, 2 с", value: String(format: "%.0f", peaks.gyro))
-                    Number(label: "пік accel, 2 с", value: String(format: "%.2f", peaks.accel))
+                    Number(label: "пік gyro, 2 с", value: formatNumber(peaks.gyro, digits: 0))
+                    Number(label: "пік accel, 2 с", value: formatNumber(peaks.accel, digits: 2))
                 }
             }
             HStack(spacing: 14) {
@@ -127,7 +127,7 @@ private struct AxisChart: View {
                 ForEach(0..<3, id: \.self) { axis in
                     HStack(spacing: 4) {
                         Text(Self.names[axis])
-                        Text(String(format: "%.\(digits)f", current[axis])).monospacedDigit()
+                        Text(formatNumber(current[axis], digits: digits)).monospacedDigit()
                             .frame(width: 48, alignment: .leading)
                     }
                     .font(.system(size: 12, weight: .semibold))
