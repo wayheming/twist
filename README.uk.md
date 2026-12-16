@@ -9,7 +9,7 @@ Menu-bar апка для macOS, яка перетворює капсулу **Ża
 
 ## Завантаження
 
-Завантаж **Twist-<версія>.dmg** з [Releases](https://github.com/wayheming/twist/releases/latest), відкрий і перетягни **Twist** у **Applications**.
+Завантаж `Twist-<версія>.dmg` з [Releases](https://github.com/wayheming/twist/releases/latest), відкрий і перетягни **Twist** у **Applications**.
 
 Апка не нотаризована Apple, тому macOS блокує перший запуск: відкрий **System Settings → Privacy & Security** і натисни **Open Anyway** біля Twist.
 

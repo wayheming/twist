@@ -11,7 +11,7 @@ A macOS menu-bar app that turns the **Żabka Triki** capsule (a BLE controller w
 
 ## Download
 
-Get **Twist-<version>.dmg** from [Releases](https://github.com/wayheming/twist/releases/latest), open it and drag **Twist** to **Applications**.
+Get `Twist-<version>.dmg` from [Releases](https://github.com/wayheming/twist/releases/latest), open it and drag **Twist** to **Applications**.
 
 The app is not notarized by Apple, so macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway** next to Twist.
 

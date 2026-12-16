@@ -11,7 +11,7 @@ Aplikacja na pasek menu macOS, która zamienia kapsel **Żabka Triki** (kontrole
 
 ## Pobieranie
 
-Pobierz **Twist-<wersja>.dmg** z [Releases](https://github.com/wayheming/twist/releases/latest), otwórz i przeciągnij **Twist** do **Applications**.
+Pobierz `Twist-<wersja>.dmg` z [Releases](https://github.com/wayheming/twist/releases/latest), otwórz i przeciągnij **Twist** do **Applications**.
 
 Aplikacja nie jest notaryzowana przez Apple, więc macOS blokuje pierwsze uruchomienie: otwórz **System Settings → Privacy & Security** i kliknij **Open Anyway** przy Twist.
 
