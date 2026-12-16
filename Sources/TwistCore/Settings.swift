@@ -44,28 +44,35 @@ public enum Action: Codable, Hashable, Sendable {
     case open(String)
 }
 
+/// Біндинги кнопки: загальні («будь-яка поза») + перевизначення для конкретних поз.
+/// Немає перевизначення → діє загальний бінд патерну.
 public struct ButtonBindings: Codable, Equatable, Sendable {
-    public var click: Action = .toggleMute
-    public var doubleClick: Action = .toggleMic
-    public var hold: Action = .playPause
+    /// Ключ — `ButtonEvent.rawValue`.
+    public var any: [String: Action]
+    /// Ключ — `"<Pose.rawValue>.<ButtonEvent.rawValue>"`.
+    public var poses: [String: Action] = [:]
 
-    public init() {}
+    public init() {
+        any = [ButtonEvent.click.rawValue: .toggleMute,
+               ButtonEvent.doubleClick.rawValue: .toggleMic,
+               ButtonEvent.hold.rawValue: .playPause]
+    }
 
+    /// Загальний бінд патерну (для будь-якої пози).
     public subscript(event: ButtonEvent) -> Action {
-        get {
-            switch event {
-            case .click: click
-            case .doubleClick: doubleClick
-            case .hold: hold
-            }
-        }
-        set {
-            switch event {
-            case .click: click = newValue
-            case .doubleClick: doubleClick = newValue
-            case .hold: hold = newValue
-            }
-        }
+        get { any[event.rawValue] ?? .none }
+        set { any[event.rawValue] = newValue }
+    }
+
+    /// Перевизначення для пози; nil — успадковується загальний.
+    public subscript(pose: Pose, event: ButtonEvent) -> Action? {
+        get { poses["\(pose.rawValue).\(event.rawValue)"] }
+        set { poses["\(pose.rawValue).\(event.rawValue)"] = newValue }
+    }
+
+    public func resolve(_ event: ButtonEvent, pose: Pose?) -> Action {
+        if let pose, let action = self[pose, event] { return action }
+        return self[event]
     }
 }
 

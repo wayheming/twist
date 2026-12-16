@@ -36,3 +36,23 @@ private func tempURL() -> URL {
     try Data("{ broken".utf8).write(to: url)
     #expect(SettingsStore(url: url).load() == Settings())
 }
+
+@Test func poseBindingOverridesAnyAndFallsBack() {
+    var b = ButtonBindings()
+    b[.faceDown, .click] = .playPause
+    #expect(b.resolve(.click, pose: .faceDown) == .playPause)
+    #expect(b.resolve(.click, pose: .faceUp) == .toggleMute)    // успадковано з «будь-якої»
+    #expect(b.resolve(.click, pose: nil) == .toggleMute)
+    #expect(b.resolve(.tripleClick, pose: .faceUp) == Action.none)
+    b[.faceDown, .click] = nil
+    #expect(b[.faceDown, .click] == nil)
+    #expect(b.resolve(.click, pose: .faceDown) == .toggleMute)
+}
+
+@Test func poseBindingsRoundTrip() throws {
+    let store = SettingsStore(url: tempURL())
+    var s = Settings()
+    s.button[.left, .longHold] = .open("/Applications/Music.app")
+    try store.save(s)
+    #expect(store.load() == s)
+}

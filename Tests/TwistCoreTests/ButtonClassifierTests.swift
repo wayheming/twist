@@ -34,3 +34,14 @@ private func run(_ steps: [(Double, Bool)], consumeAt: Double? = nil) -> [Button
 @Test func inBetweenDurationFiresNothing() {
     #expect(run([(0, true), (0.4, false), (2, false)]) == [])
 }
+
+@Test func tripleClickFiresImmediately() {
+    let steps: [(Double, Bool)] = [(0, true), (0.1, false), (0.2, true), (0.3, false), (0.4, true), (0.5, false)]
+    #expect(run(steps) == [.tripleClick])
+    #expect(run(steps + [(2, false)]) == [.tripleClick])
+}
+
+@Test func longHoldAfterTwoSeconds() {
+    #expect(run([(0, true), (1.9, true), (2.1, false), (3, false)]) == [.longHold])
+    #expect(run([(0, true), (1.5, false), (3, false)]) == [.hold])
+}
